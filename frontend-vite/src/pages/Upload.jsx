@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { fetchTracks, createTrack, createStem, setRoyaltySplits } from '../api/harmoniq.js';
 
-const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:3001' : '');
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? 'http://localhost:3001'
+    : 'https://harmoniq-api-taupe.vercel.app');
 
 export default function Upload() {
   const navigate = useNavigate();
@@ -138,8 +142,10 @@ export default function Upload() {
         is_ai_generated: false,
       });
 
-      navigate(`/stems/${newStem.stem_id}`);
+      const targetId = newStem?.stem_id || newTrack?.track_id || 1;
+      navigate(`/stems/${targetId}`);
     } catch (err) {
+      console.error('Publish error:', err);
       setError(err.response?.data?.error || err.message || 'Failed to publish Remix Studio song');
     } finally {
       setPublishingRemix(false);
@@ -368,6 +374,12 @@ export default function Upload() {
                   📥 Load Into Form to Edit
                 </button>
               </div>
+
+              {error && (
+                <div className="p-3 bg-rose-950/40 border border-rose-500/40 rounded-xl text-center text-xs text-rose-300 font-mono">
+                  {error}
+                </div>
+              )}
             </div>
           )}
         </div>
